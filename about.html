@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - SEED2SALE</title>
+  <style>
+    /* ---------- MODERN RESET & GLOBAL STYLES ---------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; } 
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6; 
+      background: #f8f9fa; 
+      color: #343a40;
+      padding-top: 80px; /* Space for fixed navbar */
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    a { color: #2e7d32; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---------- NAVBAR ---------- */
+    .main-header { 
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2.5rem 0;
+      color: #333; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+    .main-header nav { 
+      display: flex; 
+      justify-content: center; /* Center the main nav items */
+      align-items: center; 
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative; /* Needed for absolute positioning of children */
+    }
+    .logo-container { display: flex; align-items: center; gap: 0.75rem; position: absolute; left: 50%; transform: translateX(-50%); }
+    .logo-container h1 { font-size: 1.5rem; color: #2e7d32; }
+    .logo-container img { height: 40px; border-radius: 50%; }
+    
+    .back-link {
+      position: absolute;
+      left: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #343a40;
+      display: block; /* Make the back link visible */
+    }
+    .back-link svg { width: 24px; height: 24px; }
+
+    /* ---------- ABOUT PAGE CONTENT ---------- */
+    .about-section {
+      padding: 4rem 0;
+    }
+    .content-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 3rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .content-wrapper h1, .content-wrapper h2 {
+      color: #2e7d32;
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .content-wrapper h1 { font-size: 2.5rem; }
+    .content-wrapper h2 { font-size: 2rem; margin-top: 2.5rem; }
+    .content-wrapper h3 { color: #343a40; margin-top: 1.5rem; font-size: 1.25rem; }
+    .content-wrapper ul { list-style-type: '✓'; padding-left: 20px; }
+    .content-wrapper li { margin-bottom: 0.75rem; padding-left: 10px; }
+  </style>
+</head>
+<body>
+  <!-- ---------- NAVBAR ---------- -->
+  <header class="main-header">
+    <nav class="container">
+      <a href="javascript:history.back()" class="back-link" title="Go Back"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></a>
+      <a href="index.html" class="logo-container">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyz3_zGwwpSNN3RKWxTvnZSjhX4wK3210HXg&s" alt="SEED2SALE Logo" style="height: 40px; border-radius: 50%;">
+        <h1>SEED2SALE</h1>
+      </a>
+    </nav>
+  </header>
+
+  <section class="about-section">
+    <div class="container">
+      <div class="content-wrapper">
+        <h1>About Our Mission</h1>
+        <p>SEED2SALE is built on a simple but powerful idea: to create a direct, transparent, and mutually beneficial connection between farmers and customers. We aim to revolutionize the agricultural supply chain by removing intermediaries, ensuring fair prices for farmers, and delivering fresh, high-quality produce to consumers.</p>
+
+        <h2>🔑 Benefits</h2>
+        <h3>For Farmers:</h3>
+        <ul>
+          <li><strong>Better profit margins:</strong> No middlemen taking large cuts.</li>
+          <li><strong>Direct customer feedback:</strong> Opportunity to improve crops and products based on real-time input.</li>
+          <li><strong>Stronger community trust and recognition:</strong> Building a loyal customer base that values their hard work.</li>
+        </ul>
+        <h3>For Customers:</h3>
+        <ul>
+          <li><strong>Fresher, healthier, and seasonal food:</strong> Access to produce straight from the farm.</li>
+          <li><strong>Transparent sourcing:</strong> Knowing exactly where your food comes from and who grew it.</li>
+          <li><strong>Supporting local economies:</strong> Your purchase directly supports local farmers and their families.</li>
+        </ul>
+
+        <h2>📌 Ways to Connect Farmers & Customers</h2>
+        <h3>Farmer’s Markets / Weekly Haats</h3>
+        <ul>
+          <li>Local gatherings where farmers sell directly.</li>
+          <li>Builds strong farmer-consumer relationships.</li>
+        </ul>
+        <h3>Community Supported Agriculture (CSA)</h3>
+        <ul>
+          <li>Customers subscribe for weekly/monthly fresh produce boxes.</li>
+          <li>Provides farmers steady income and customers a regular supply.</li>
+        </ul>
+        <h3>Direct Online Platforms / Apps</h3>
+        <ul>
+          <li>Farmers list products, customers order, and delivery happens directly.</li>
+        </ul>
+
+        <h2>⚙️ Challenges</h2>
+        <ul>
+          <li><strong>Logistics & distribution:</strong> Managing cold chains and last-mile delivery.</li>
+          <li><strong>Digital literacy:</strong> Ensuring farmers are comfortable using digital platforms.</li>
+          <li><strong>Price fluctuations:</strong> Dealing with the natural seasonality of produce.</li>
+          <li><strong>Building customer trust & consistency:</strong> Ensuring a reliable supply of quality products.</li>
+        </ul>
+
+        <h2>💡 Possible Solutions</h2>
+        <ul>
+          <li><strong>Farmer cooperatives:</strong> For collective bargaining, packaging, and delivery.</li>
+          <li><strong>User-friendly digital platforms:</strong> Easy farmer onboarding with support for vernacular languages.</li>
+          <li><strong>Training & awareness:</strong> Educating on branding, packaging, and direct sales.</li>
+          <li><strong>Government & NGO support:</strong> Leveraging subsidies and awareness campaigns.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

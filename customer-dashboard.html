@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Dashboard - SEED2SALE</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      color: #343a40;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .main-header {
+      background: white;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    .header-title {
+      color: #2e7d32;
+      font-size: 1.8rem;
+      margin: 0;
+      width: 100%;
+      text-align: center;
+    }
+    #logoutBtn {
+      background: transparent;
+      color: #c62828;
+      border: 1px solid #c62828;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    #logoutBtn:hover {
+      background: #c62828;
+      color: white;
+    }
+    .back-link {
+      position: absolute;
+      top: 50%;
+      left: 2rem;
+      transform: translateY(-50%);
+      color: #343a40;
+      background: #f1f1f1;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.2s;
+    }
+    .widget { 
+      background: white; 
+      padding: 2rem; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+      margin-bottom: 2rem; 
+    }
+    h2 { 
+      border-bottom: 1px solid #dee2e6; 
+      padding-bottom: 0.75rem; 
+      margin-top: 0; 
+      margin-bottom: 1.5rem;
+    }
+    .order-card {
+      border: 1px solid #e9ecef;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      background: #f8f9fa;
+    }
+    .order-card ul { list-style-type: disc; padding-left: 20px; }
+    .order-card li { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+<header class="main-header">
+  <a href="index.html" class="back-link" title="Back to Home"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></a>
+  <div style="flex-grow: 1;">
+    <h1 class="header-title">My Dashboard</h1>
+  </div>
+  <button id="logoutBtn">Logout</button>
+</header>
+<div class="container">
+  <div class="widget">
+    <h2>My Order History</h2>
+    <div id="myOrders"></div>
+  </div>
+</div>
+
+<script>
+  const loggedInUser = localStorage.getItem('loggedInUser');
+
+  // Protect this page
+  if (!loggedInUser) {
+    alert("Please log in to view your dashboard.");
+    window.location.href = 'login.html';
+  }
+
+  async function displayMyOrders() {
+    const ordersContainer = document.getElementById('myOrders');
+    ordersContainer.innerHTML = "<p>Loading your orders...</p>";
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/customer/${loggedInUser}`);
+      const myOrders = await response.json();
+
+      if (myOrders.length === 0) {
+        ordersContainer.innerHTML = "<p>You have not placed any orders yet.</p>";
+        return;
+      }
+
+      ordersContainer.innerHTML = ""; // Clear loading message
+      myOrders.slice().reverse().forEach(order => { // Show newest first
+        const orderCard = document.createElement('div');
+        orderCard.className = 'order-card';
+        let itemsHTML = '<ul>';
+        order.cart.forEach(item => {
+          itemsHTML += `<li>${item.product} - ₹${item.price} (from ${item.farmerName})</li>`;
+        });
+        itemsHTML += '</ul>';
+        orderCard.innerHTML = `
+          <h4>Order ID: #${order.id}</h4>
+          <h4>Order Date: ${new Date(order.orderDate).toLocaleDateString()}</h4>
+          <p><strong>Shipping Address:</strong> ${order.address}</p>
+          <p><strong>Items:</strong></p>
+          ${itemsHTML}
+        `;
+        ordersContainer.appendChild(orderCard);
+      });
+    } catch (error) {
+      ordersContainer.innerHTML = "<p>Could not load your orders. Please try again later.</p>";
+      console.error("Failed to fetch orders:", error);
+    }
+  }
+
+  // Logout functionality
+  document.getElementById('logoutBtn').onclick = function() {
+    localStorage.removeItem('loggedInUser');
+    alert("You have been logged out.");
+    window.location.href = 'index.html';
+  };
+
+  // Initial load
+  displayMyOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Cart - SEED2SALE</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      color: #343a40;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 1rem;
+      position: relative;
+    }
+    .page-header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      color: #2e7d32;
+    }
+    .cart-container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      align-items: flex-start;
+    }
+    .cart-items {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+    .item-details h3 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.1rem;
+    }
+    .item-details p {
+      margin: 0;
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .item-price {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .remove-item-btn {
+      background: #e9ecef;
+      color: #6c757d;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+    }
+    .summary {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 2rem;
+    }
+    .summary h2 {
+      margin-top: 0;
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 0.75rem;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 1.5rem 0;
+    }
+    #checkoutBtn {
+      width: 100%;
+      padding: 0.8rem 1.5rem;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .back-link {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      color: #343a40;
+    }
+    .back-link svg {
+      width: 28px;
+      height: 28px;
+    }
+    .empty-cart { text-align: center; padding: 3rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>Your Shopping Cart</h1>
+      <a href="products.html" class="back-link" title="Continue Shopping">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+    </header>
+
+    <div class="cart-container" id="cartView">
+      <div class="cart-items" id="cart-items-list">
+        <!-- Cart items will be injected here -->
+      </div>
+      <div class="summary">
+        <h2>Order Summary</h2>
+        <div class="summary-total">
+          <span>Total</span>
+          <span id="total-price">₹0</span>
+        </div>
+        <button id="checkoutBtn">Proceed to Checkout</button>
+      </div>
+    </div>
+    <div id="emptyCartMessage" class="empty-cart" style="display: none;">
+      <h2>Your cart is empty.</h2>
+      <p>Looks like you haven't added anything to your cart yet.</p>
+    </div>
+  </div>
+
+  <script>
+    const cartItemsList = document.getElementById('cart-items-list');
+    const totalPriceEl = document.getElementById('total-price');
+    const cartView = document.getElementById('cartView');
+    const emptyCartMessage = document.getElementById('emptyCartMessage');
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function renderCart() {
+      cartItemsList.innerHTML = '';
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartView.style.display = 'none';
+        emptyCartMessage.style.display = 'block';
+      } else {
+        cartView.style.display = 'grid';
+        emptyCartMessage.style.display = 'none';
+        cart.forEach((item, index) => {
+          total += item.price;
+          cartItemsList.innerHTML += `
+            <div class="cart-item">
+              <div class="item-details">
+                <h3>${item.product}</h3>
+                <p>Sold by: ${item.farmerName}</p>
+              </div>
+              <div class="item-actions">
+                <span class="item-price">₹${item.price}</span>
+                <button class="remove-item-btn" onclick="removeFromCart(${index})">×</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+      totalPriceEl.textContent = `₹${total}`;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    document.getElementById('checkoutBtn').onclick = function() {
+      if (cart.length > 0) {
+        window.location.href = 'order.html';
+      } else {
+        alert("Your cart is empty.");
+      }
+    };
+
+    renderCart();
+  </script>
+</body>
+</html>

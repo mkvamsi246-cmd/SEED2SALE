@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Seed Analysis - SEED2SALE</title>
+</head>
+<body>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      color: #343a40;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .page-header h1 {
+      color: #2e7d32;
+      font-size: 2.5rem;
+      margin: 0;
+    }
+    .page-header p {
+      color: #6c757d;
+      margin: 0.25rem 0;
+    }
+    .back-link {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+    }
+    .widget { 
+      background: white; 
+      padding: 2rem; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+      text-align: center;
+    }
+    .controls { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+    select { 
+      padding: 0.8rem 1rem; 
+      width: 220px; 
+      border: 1px solid #ced4da; 
+      border-radius: 8px; 
+      font-size: 1rem; 
+    }
+    button { 
+      padding: 0.8rem 1.5rem; 
+      background: #2e7d32; 
+      color: white; 
+      border: none; 
+      border-radius: 25px; 
+      cursor: pointer; 
+      font-weight: 600;
+    }
+    .result { 
+      margin-top: 1rem; 
+      display: none; 
+      text-align: left; 
+    }
+    .result h3 {
+        color: #2e7d32;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 0.5rem;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+    .result ul { list-style-type: none; padding-left: 0; }
+    .result li { margin-bottom: 1rem; line-height: 1.5; padding-bottom: 1rem; border-bottom: 1px solid #f0f0f0; }
+    .result li:last-child { border-bottom: none; padding-bottom: 0; }
+    .result li strong { color: #388e3c; display: block; font-size: 1.1rem; margin-bottom: 0.25rem; }
+</style>
+  <div class="container">
+    <header class="page-header">
+      <a href="farmer-dashboard.html" class="back-link"><button>← Back</button></a>
+      <h1>SEED2SALE</h1>
+      <p>Farmer Tools</p>
+    </header>
+    <div class="widget">
+      <h2>Cultivation Details</h2>
+      <div class="controls">
+        <select id="seedCategory" onchange="handleCategoryChange()">
+          <option value="" disabled selected>Select Category</option>
+          <option value="Cereals">Cereals</option>
+          <option value="Pulses">Pulses</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Fruits">Fruits</option>
+        </select>
+        <select id="seedName" onchange="handleSeedNameChange()" disabled>
+          <option value="" disabled selected>Select Seed</option>
+        </select>
+        <select id="districtSelect" onchange="handleDistrictChange()" disabled>
+            <option value="" disabled selected>Select District</option>
+        </select>
+        <button onclick="analyzeSeed()">Check</button>
+      </div>
+      <div class="result" id="seedResult">
+        Select a category, seed, and district to check its analysis.
+      </div>
+    </div>
+  </div>
+  <script>
+    const detailedAnalysis = {
+      'paddy': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Clayey, alluvial, and laterite soils.',
+        waterLevelMaintenance: 'Maintain water level and drain the excess water.',
+        sowingMonths: 'June – July',
+        fertilizerManagement: 'Apply balanced NPK fertilizers. Use nitrogen in split doses. Zinc sulfate can be applied in zinc-deficient soils.',
+        pestAndDiseaseManagement: 'Monitor for stem borer, leaf folder, and blast disease. Use resistant varieties and need-based pesticides.',
+        harvestingMonths: 'September – October',
+        suitableDistricts: ['East Godavari', 'West Godavari', 'Krishna', 'Guntur', 'Nellore', 'Srikakulam', 'Vizianagaram'],
+        districtOverrides: {
+          'East Godavari': {
+            soilConditions: 'Highly suitable for the fertile alluvial soils of the Godavari delta. Ensure proper field leveling.'
+          },
+          'Nellore': {
+            waterLevelMaintenance: 'In coastal sandy soils, water retention is lower. Monitor moisture closely and provide supplemental irrigation if needed.'
+          }
+        }
+      },
+      // Example of district-specific override for Corn
+      'corn': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Alluvial, red, and loamy soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1–2 hrs drainage).',
+        sowingMonths: 'June – July',
+        fertilizerManagement: 'Apply NPK based on soil test results. Split application of nitrogen is recommended.',
+        pestAndDiseaseManagement: 'Manage stem borer and fall armyworm. Look out for leaf blight and downy mildew.',
+        harvestingMonths: 'September – October',
+        suitableDistricts: ['Guntur', 'Krishna', 'Kurnool', 'Anantapur', 'Visakhapatnam'],
+        districtOverrides: {
+          'Guntur': {
+            waterLevelMaintenance: 'Requires well-drained soil. In black cotton soils, ensure drainage is very efficient (less than 1 hr).'
+          },
+          'Anantapur': {
+            waterLevelMaintenance: 'Requires well-drained soil. In red soils, moisture retention is lower, may need more frequent but light irrigation.'
+          }
+        }
+      },
+      'wheat': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Alluvial, loamy, clayey soils; fertile and moderately alkaline.',
+        waterLevelMaintenance: 'Requires well-drained soil (1–2 hrs drainage).',
+        sowingMonths: 'October – December',
+        fertilizerManagement: 'Basal dose of NPK at sowing. Top-dress with nitrogen at the crown root initiation stage.',
+        pestAndDiseaseManagement: 'Watch for aphids, termites, and rust disease. Seed treatment and timely spraying are effective.',
+        harvestingMonths: 'February – April',
+        suitableDistricts: ['Kurnool', 'Anantapur', 'YSR Kadapa']
+      },
+      'barley': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Loamy soils; tolerates less fertile soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (2–4 hrs drainage).',
+        sowingMonths: 'October – December',
+        fertilizerManagement: 'Requires less fertilizer than wheat. A balanced NPK application is sufficient.',
+        pestAndDiseaseManagement: 'Aphids and loose smut are common issues. Use certified seeds and appropriate fungicides.',
+        harvestingMonths: 'February – April',
+        suitableDistricts: ['Anantapur', 'Kurnool']
+      },
+      'oats': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Loamy, sandy loam, and acidic soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1–2 hrs drainage).',
+        sowingMonths: 'October – December',
+        fertilizerManagement: 'Responds well to nitrogen. Apply NPK as per soil test recommendations.',
+        pestAndDiseaseManagement: 'Manage aphids and crown rust. Seed treatment can prevent smuts.',
+        harvestingMonths: 'February – April',
+        suitableDistricts: ['Chittoor', 'Anantapur']
+      },
+      'millet': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam, red, and arid soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1–2 hrs drainage).',
+        sowingMonths: 'June – July',
+        fertilizerManagement: 'Low fertilizer requirement. A small dose of nitrogen and phosphorus is beneficial.',
+        pestAndDiseaseManagement: 'Resistant to many pests. Watch for shoot fly and stem borer. Downy mildew can be an issue.',
+        harvestingMonths: 'September – October',
+        suitableDistricts: ['Anantapur', 'Kurnool', 'Prakasam', 'Chittoor']
+      },
+      'sorghum': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Light to medium soils; loamy, sandy loam, and red soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1–2 hrs drainage).',
+        sowingMonths: 'June – July',
+        fertilizerManagement: 'Apply NPK at sowing. Top-dress with nitrogen 30-40 days after sowing.',
+        pestAndDiseaseManagement: 'Manage shoot fly, stem borer, and midge. Look for grain mold and anthracnose.',
+        harvestingMonths: 'September – October',
+        suitableDistricts: ['Kurnool', 'Anantapur', 'Guntur', 'Prakasam']
+      },
+      'lentils (dal)': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Loamy soils with an acidic to neutral pH.',
+        waterLevelMaintenance: 'Requires well-drained soil (1-2 hrs drainage).',
+        sowingMonths: 'June-July',
+        fertilizerManagement: 'Use Rhizobium culture for nitrogen fixation. Apply phosphorus and potassium as a basal dose.',
+        pestAndDiseaseManagement: 'Control aphids and pod borers. Manage rust and wilt diseases through resistant varieties and fungicides.',
+        harvestingMonths: 'September-October',
+        suitableDistricts: ['Guntur', 'Prakasam', 'Krishna']
+      },
+      'chickpeas (chana)': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam, clay loam, or heavy clay soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1-2 hrs drainage).',
+        sowingMonths: 'October-December',
+        fertilizerManagement: 'Seed treatment with Rhizobium is key. Apply phosphorus, potassium, and sulphur as needed.',
+        pestAndDiseaseManagement: 'Pod borer (Helicoverpa) is a major pest. Wilt and root rot are common diseases; use resistant varieties.',
+        harvestingMonths: 'March-May',
+        suitableDistricts: ['Kurnool', 'Anantapur', 'Prakasam', 'YSR Kadapa']
+      },
+      'black gram (urad)': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam or loamy soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1-2 hrs drainage).',
+        sowingMonths: 'June-July or October-December',
+        fertilizerManagement: 'Apply a starter dose of nitrogen and a full dose of phosphorus and potassium. Use Rhizobium culture.',
+        pestAndDiseaseManagement: 'Manage whitefly and pod borers. Yellow Mosaic Virus is a major concern; use resistant varieties.',
+        harvestingMonths: 'September-October or February-March',
+        suitableDistricts: ['Guntur', 'Krishna', 'Prakasam', 'West Godavari']
+      },
+      'green gram (moong)': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam, clay loam, or heavy clay soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1-2 hrs drainage).',
+        sowingMonths: 'June-September',
+        fertilizerManagement: 'Benefit from Rhizobium inoculation. Apply phosphorus and sulphur for better growth.',
+        pestAndDiseaseManagement: 'Control thrips, jassids, and whiteflies. Yellow Mosaic Virus and powdery mildew are significant diseases.',
+        harvestingMonths: 'September-October',
+        suitableDistricts: ['Guntur', 'Krishna', 'Prakasam', 'East Godavari']
+      },
+      'pigeon pea (tur)': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam, red soils, or heavy clay soils.',
+        waterLevelMaintenance: 'Requires well-drained soil (1-2 hrs drainage).',
+        sowingMonths: 'June-July',
+        fertilizerManagement: 'Apply phosphorus and sulphur. A small starter dose of nitrogen is helpful. Use Rhizobium culture.',
+        pestAndDiseaseManagement: 'Major pests include pod borer and pod fly. Sterility mosaic disease and wilt are major diseases; choose resistant varieties.',
+        harvestingMonths: 'November-February',
+        suitableDistricts: ['Kurnool', 'Anantapur', 'Prakasam', 'YSR Kadapa', 'Guntur']
+      },
+      'tomato': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam to clay loam, well-drained with a pH of 6.0-7.0.',
+        waterLevelMaintenance: 'Regular irrigation, avoid waterlogging.',
+        sowingMonths: 'September-October (for winter crop), June-July (for rainy season crop).',
+        fertilizerManagement: 'Apply basal dose of NPK before transplanting. Top dress with nitrogen fertilizers.',
+        pestAndDiseaseManagement: 'Monitor for early and late blight, fruit borer, and whiteflies. Use appropriate pesticides and fungicides.',
+        harvestingMonths: 'December-February (winter crop), September-October (rainy season crop).',
+        suitableDistricts: ['Chittoor', 'Prakasam', 'Kurnool', 'Anantapur'],
+        districtOverrides: {
+            'Chittoor': {
+              fertilizerManagement: 'Famous for tomato cultivation. Pay special attention to calcium supplementation to prevent blossom end rot.'
+            },
+            'Kurnool': {
+              soilConditions: 'In black cotton soils, ensure raised beds are used to improve drainage and prevent waterlogging.'
+            }
+        }
+      },
+      'potato': {
+        germinationTest: 'Use certified disease-free seed potatoes. Ensure proper sprouting before planting.',
+        soilConditions: 'Sandy loam to silt loam, well-drained with a pH of 5.5-7.0.',
+        waterLevelMaintenance: 'Maintain consistent soil moisture, avoid water stress.',
+        sowingMonths: 'October-November',
+        fertilizerManagement: 'Apply a balanced dose of NPK at planting. Supplement with potassium for tuber development.',
+        pestAndDiseaseManagement: 'Control potato tuber moth, aphids, and late blight. Use appropriate insecticides and fungicides.',
+        harvestingMonths: 'January-March',
+        suitableDistricts: ['Chittoor', 'Krishna', 'Guntur']
+      },
+      'onion': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Sandy loam to silty loam, well-drained with a pH of 6.0-7.0.',
+        waterLevelMaintenance: 'Regular irrigation, especially during bulb formation.',
+        sowingMonths: 'August-September (for Rabi crop), January-February (for Kharif crop).',
+        fertilizerManagement: 'Apply basal dose of phosphorus and potassium. Top dress with nitrogen in splits.',
+        pestAndDiseaseManagement: 'Manage thrips, onion fly, and purple blotch. Use appropriate pesticides and fungicides.',
+        harvestingMonths: 'December-January (Rabi crop), May-June (Kharif crop).',
+        suitableDistricts: ['Kurnool', 'Anantapur', 'Chittoor']
+      },
+      'mango': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Well-drained loamy soil with a pH of 5.5-7.5.',
+        waterLevelMaintenance: 'Regular watering during the initial years, reduce watering for mature trees.',
+        sowingMonths: 'July-August (for seed propagation).',
+        fertilizerManagement: 'Apply balanced fertilizers with micronutrients. Follow recommended schedule for bearing and non-bearing trees.',
+        pestAndDiseaseManagement: 'Control mango hoppers, fruit fly, and powdery mildew. Use appropriate pesticides and fungicides.',
+        harvestingMonths: 'April-July (depending on variety).',
+        suitableDistricts: ['Krishna', 'East Godavari', 'West Godavari', 'Vizianagaram']
+      },
+      'banana': {
+        germinationTest: 'Usually propagated through suckers, ensure suckers are disease-free.',
+        soilConditions: 'Rich loamy soil with good drainage and a pH of 6.0-7.5.',
+        waterLevelMaintenance: 'Regular and consistent irrigation is essential.',
+        sowingMonths: 'Throughout the year (tissue-cultured plants).',
+        fertilizerManagement: 'High nutrient requirement, apply nitrogen, phosphorus, and potassium regularly.',
+        pestAndDiseaseManagement: 'Control banana weevil, aphids, and Panama disease. Use appropriate pesticides and fungicides.',
+        harvestingMonths: '11-12 months after planting.',
+        suitableDistricts: ['East Godavari', 'West Godavari', 'Krishna']
+      },
+      'orange': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing.',
+        soilConditions: 'Well-drained sandy loam soil with a pH of 6.0-7.5.',
+        waterLevelMaintenance: 'Regular irrigation during dry periods.',
+        sowingMonths: 'June-July (for seed propagation).',
+        fertilizerManagement: 'Apply balanced fertilizers with micronutrients. Follow recommended schedule for bearing and non-bearing trees.',
+        pestAndDiseaseManagement: 'Control citrus psyllid, aphids, and gummosis. Use appropriate pesticides and fungicides.',
+        harvestingMonths: 'November-February (depending on variety).',
+        suitableDistricts: ['Chittoor', 'Anantapur', 'YSR Kadapa']
+      },
+      'apple': {
+        germinationTest: 'Commercial cultivation is done through grafting, not seeds. Use healthy rootstock.',
+        soilConditions: 'Well-drained loamy soil with high organic matter, pH 6.0-7.0. Requires cool climate.',
+        waterLevelMaintenance: 'Regular irrigation is crucial, especially during fruit development. Avoid waterlogging.',
+        sowingMonths: 'Planting of grafted saplings in December-January.',
+        fertilizerManagement: 'Apply balanced NPK fertilizers. Micronutrients like Boron and Zinc are important.',
+        pestAndDiseaseManagement: 'Monitor for scab, powdery mildew, and woolly aphids. Limited pests in non-traditional areas.',
+        harvestingMonths: 'May-July (for low-chilling varieties).',
+        suitableDistricts: ['Visakhapatnam (Araku Valley - experimental)']
+      },
+      'grapes': {
+        germinationTest: 'Propagated through hardwood cuttings, not seeds. Ensure cuttings are from a healthy, high-yielding vine.',
+        soilConditions: 'Well-drained sandy loam to clay loam soil with a pH of 6.5-7.5.',
+        waterLevelMaintenance: 'Drip irrigation is recommended. Water stress during flowering and fruit set can reduce yield.',
+        sowingMonths: 'Planting of cuttings in October-November.',
+        fertilizerManagement: 'Heavy feeder. Requires regular application of NPK based on soil and petiole analysis.',
+        pestAndDiseaseManagement: 'Manage downy mildew, powdery mildew, thrips, and mealybugs. Regular pruning and canopy management helps.',
+        harvestingMonths: 'January-April',
+        suitableDistricts: ['Anantapur', 'Chittoor', 'YSR Kadapa', 'Prakasam']
+      },
+      'pomegranate': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing. Note: Commercial cultivation is usually done via cuttings or air-layering.',
+        soilConditions: 'Tolerates a wide range of soils, but prefers well-drained, deep loamy soil. pH 6.5-7.5.',
+        waterLevelMaintenance: 'Drought-tolerant but requires regular irrigation for good yield and fruit quality.',
+        sowingMonths: 'Planting can be done in June-July or December-January.',
+        fertilizerManagement: 'Apply organic manure and a balanced dose of NPK. Split application of fertilizers is beneficial.',
+        pestAndDiseaseManagement: 'Major issue is bacterial blight. Also monitor for fruit borer and aphids.',
+        harvestingMonths: 'Twice a year, depending on flowering (Ambe bahar: June-July, Mrig bahar: Jan-Feb).',
+        suitableDistricts: ['Anantapur', 'Kurnool', 'Chittoor', 'YSR Kadapa']
+      },
+      'guava': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing. Note: Commercial cultivation is usually done via air-layering or grafting.',
+        soilConditions: 'Can be grown in a wide variety of soils, from heavy clay to very light sandy soil with a pH of 4.5-8.2.',
+        waterLevelMaintenance: 'Drought-hardy, but irrigation during flowering and fruit development improves yield and quality.',
+        sowingMonths: 'Planting is usually done during the monsoon season (June-August).',
+        fertilizerManagement: 'Apply NPK and farmyard manure. Zinc deficiency is common and can be corrected with foliar sprays.',
+        pestAndDiseaseManagement: 'Control fruit fly, mealybugs, and wilt disease. Bagging of fruits can prevent fruit fly damage.',
+        harvestingMonths: 'Main season is August-October (rainy season crop) and November-January (winter season crop).',
+        suitableDistricts: ['Chittoor', 'Krishna', 'West Godavari', 'Prakasam']
+      },
+      'papaya': {
+        germinationTest: 'Place 100 seeds in a wet newspaper and fold the paper. Sprinkle water morning and evening and take the germination count after 3 days. If it is more than 80 percent, it is fit for sowing. Use seeds from reliable sources as sex of the plant is important.',
+        soilConditions: 'Well-drained, rich sandy loam soil with a pH of 6.0-6.5. Cannot tolerate waterlogging.',
+        waterLevelMaintenance: 'Regular irrigation is essential. Waterlogging for even a day can be fatal to the plants.',
+        sowingMonths: 'Can be sown in June-July, September-October, or January-February.',
+        fertilizerManagement: 'Requires heavy manuring. Apply NPK fertilizers at regular intervals.',
+        pestAndDiseaseManagement: 'Papaya ring spot virus is a major disease. Also manage root rot, aphids, and mites.',
+        harvestingMonths: 'Starts 9-10 months after planting and continues for over a year.',
+        suitableDistricts: ['YSR Kadapa', 'Chittoor', 'Anantapur', 'Nellore']
+      }
+
+    };
+
+    const apDistricts = ["Srikakulam", "Vizianagaram", "Visakhapatnam", "East Godavari", "West Godavari", "Krishna", "Guntur", "Prakasam", "Nellore", "Chittoor", "YSR Kadapa", "Kurnool", "Anantapur"];
+
+    const seedMap = {
+      "Cereals": ["Paddy", "Wheat", "Corn", "Barley", "Oats", "Millet", "Sorghum"],
+      "Pulses": ["Lentils (Dal)", "Chickpeas (Chana)", "Black Gram (Urad)", "Green Gram (Moong)", "Pigeon Pea (Tur)"],
+      "Vegetables": ["Tomato", "Potato", "Onion", "Carrot", "Broccoli", "Spinach", "Cauliflower", "Brinjal"],
+      "Fruits": ["Apple", "Banana", "Mango", "Orange", "Grapes", "Pomegranate", "Guava", "Papaya"]
+    };
+
+    function handleCategoryChange() {
+      const categoryDropdown = document.getElementById('seedCategory');
+      const nameDropdown = document.getElementById('seedName');
+      const districtDropdown = document.getElementById('districtSelect');
+      const selectedCategory = categoryDropdown.value;
+
+      // Clear previous options
+      nameDropdown.innerHTML = '<option value="" disabled selected>Select Seed</option>';
+      districtDropdown.innerHTML = '<option value="" disabled selected>Select District</option>';
+      districtDropdown.disabled = true;
+
+      if (selectedCategory && seedMap[selectedCategory]) {
+        nameDropdown.disabled = false;
+        seedMap[selectedCategory].forEach(seed => {
+          const option = document.createElement('option');
+          option.value = seed;
+          option.textContent = seed;
+          nameDropdown.appendChild(option);
+        });
+      } else {
+        nameDropdown.disabled = true;
+      }
+    }
+
+    function handleSeedNameChange() {
+      const seedName = document.getElementById('seedName').value;
+      const districtDropdown = document.getElementById('districtSelect');
+      const resultDiv = document.getElementById('seedResult');
+      resultDiv.style.display = 'none'; // Hide previous results
+
+      // Clear district dropdown
+      districtDropdown.innerHTML = '<option value="" disabled selected>Select District</option>';
+
+      if (seedName) {
+        const analysisData = detailedAnalysis[seedName.toLowerCase()];
+        if (analysisData && analysisData.suitableDistricts && analysisData.suitableDistricts.length > 0) {
+            districtDropdown.disabled = false;
+            analysisData.suitableDistricts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtDropdown.appendChild(option);
+            });
+            resultDiv.innerHTML = `Selected <strong>${seedName}</strong>. Now select a suitable district and click "Check".`;
+            resultDiv.style.display = 'block';
+        } else {
+            districtDropdown.disabled = true;
+            resultDiv.innerHTML = `No suitable district information available for <strong>${seedName}</strong>.`;
+            resultDiv.style.display = 'block';
+        }
+      } else {
+        districtDropdown.disabled = true;
+      }
+    }
+
+    function handleDistrictChange() {
+      const seedName = document.getElementById('seedName').value;
+      const resultDiv = document.getElementById('seedResult');
+      if (seedName) {
+        resultDiv.innerHTML = `Selected <strong>${seedName}</strong>. Now click "Check" to see the analysis for the new district.`;
+        resultDiv.style.display = 'block';
+      }
+    }
+
+    function analyzeSeed() {
+      const seedName = document.getElementById('seedName').value;
+      const districtName = document.getElementById('districtSelect').value;
+      const resultDiv = document.getElementById('seedResult');
+
+      if (!seedName || !districtName) {
+        resultDiv.innerHTML = 'Please select a seed and a district to analyze.';
+        resultDiv.style.display = 'block';
+        return;
+      }
+
+      const baseAnalysisData = detailedAnalysis[seedName.toLowerCase()];
+
+      if (baseAnalysisData) {
+        if (baseAnalysisData.suitableDistricts && baseAnalysisData.suitableDistricts.includes(districtName)) {
+          // Start with a copy of the base data
+          let finalAnalysisData = { ...baseAnalysisData };
+
+          // Check for district-specific overrides and merge them
+          if (baseAnalysisData.districtOverrides && baseAnalysisData.districtOverrides[districtName]) {
+            finalAnalysisData = { ...finalAnalysisData, ...baseAnalysisData.districtOverrides[districtName] };
+          }
+
+          resultDiv.innerHTML = `
+            <h3>Cultivation of ${seedName} in ${districtName}</h3>
+            <p style="color: green;"><strong>${seedName}</strong> is well-suited for cultivation in <strong>${districtName}</strong>.</p>
+            <ul>
+                <li><strong>Germination Test:</strong> ${finalAnalysisData.germinationTest}</li>
+                <li><strong>Soil Conditions:</strong> ${finalAnalysisData.soilConditions}</li>
+                <li><strong>Water Level Maintenance:</strong> ${finalAnalysisData.waterLevelMaintenance}</li>
+                <li><strong>Sowing Months:</strong> ${finalAnalysisData.sowingMonths}</li>
+                <li><strong>Fertilizer Management:</strong> ${finalAnalysisData.fertilizerManagement}</li>
+                <li><strong>Pest and Disease Management:</strong> ${finalAnalysisData.pestAndDiseaseManagement}</li>
+                <li><strong>Harvesting Months:</strong> ${finalAnalysisData.harvestingMonths}</li>
+            </ul>`;
+        } else {
+          resultDiv.innerHTML = `<p style="color: orange;">Cultivation of <strong>${seedName}</strong> is less common in <strong>${districtName}</strong>.</p>`;
+        }
+      } else {
+        resultDiv.innerHTML = `<h3>Cultivation of ${seedName}</h3><p>No detailed cultivation details available for this seed.</p>`;
+      }
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

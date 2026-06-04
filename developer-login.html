@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ADMIN Login - SEED2SALE</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 400px;
+      width: 100%;
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h2 {
+      font-weight: 700;
+      color: #c62828;
+      margin-bottom: 2rem;
+      font-size: 2rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    button {
+      background: #c62828;
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-top: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      width: 100%;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #b71c1c;
+    }
+    #message {
+      margin-top: 1rem;
+      color: red;
+      min-height: 1.2em;
+    }
+    .back-link {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      color: #343a40;
+    }
+    .back-link svg {
+      width: 28px;
+      height: 28px;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link" title="Back to Home">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+  </a>
+  <div class="container">
+    <h2>ADMIN Login</h2>
+    <form id="devLoginForm">
+      <input type="text" id="devUsername" placeholder="Username" required>
+      <input type="password" id="devPassword" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <div id="message"></div>
+  </div>
+  <script>
+    document.getElementById('devLoginForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById('devUsername').value;
+      const password = document.getElementById('devPassword').value;
+      const message = document.getElementById('message');
+
+      try {
+        const response = await fetch('http://localhost:8080/api/login/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const result = await response.json();
+        if (response.ok) {
+          message.style.color = 'green';
+          message.textContent = 'Login successful! Redirecting...';
+          sessionStorage.setItem('devLoggedIn', 'true');
+          setTimeout(() => { window.location.replace('index.html'); }, 1000);
+        } else {
+          message.textContent = result.message || 'Invalid developer credentials.';
+        }
+      } catch (error) {
+        message.textContent = 'Could not connect to the server.';
+      }
+    };
+  </script>
+</body>
+</html>

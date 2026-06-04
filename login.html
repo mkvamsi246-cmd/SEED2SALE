@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - SEED2SALE</title>
+  <style>
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('https://i.pinimg.com/1200x/9e/a1/d4/9ea1d45cf08b1ed2923299014a3d5248.jpg') center/cover no-repeat;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 400px;
+      width: 100%;
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: all 0.4s ease-in-out;
+    }
+    .page-heading {
+        font-weight: 700;
+        color: #2e7d32;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+    .page-subheading {
+        color: #6c757d;
+        margin-top: 0;
+        margin-bottom: 2rem;
+    }
+    input[type="text"], input[type="password"], input[type="email"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    button {
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-top: 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      width: 100%;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #1b5e20;
+    }
+    .switch-link {
+      color: #2e7d32;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 1.5rem;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .switch-link:hover {
+      text-decoration: underline;
+    }
+    #message {
+      margin-top: 1rem;
+      color: red;
+      min-height: 1.2em;
+    }
+    .back-link {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      color: #343a40;
+    }
+    .back-link svg {
+      width: 28px;
+      height: 28px;
+    }
+    /* Styles for the two-column registration view */
+    .register-view {
+      display: grid;
+      grid-template-columns: 40% 60%;
+      max-width: 800px !important; /* Override inline style */
+      padding: 0;
+      overflow: hidden;
+    }
+    .register-info {
+      background: #2e7d32;
+      color: white;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+    .register-info h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+    .login-info {
+      background: #2e7d32;
+      color: white;
+      padding: 2.5rem;
+      text-align: left;
+    }
+    .login-info h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+    .form-section {
+      padding: 2.5rem;
+      background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url('https://i.pinimg.com/1200x/34/b9/23/34b92349c31192ac44884d47598a2f10.jpg') center/cover no-repeat;
+      border-radius: 0 15px 15px 0;
+    }
+    /* Styles for the landscape registration form */
+    #registerForm {
+      display: none; /* Initially hidden */
+      grid-template-columns: 1fr 1fr;
+      gap: 0 1rem; /* Column gap */
+      text-align: left;
+    }
+    /* Make phone number and button span full width */
+    #registerPhone, #registerForm button {
+      grid-column: 1 / -1;
+    }
+
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-link" title="Back to Home">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+  </a>
+  <div class="container" id="authContainer">
+    <div class="login-info">
+      <h2>Welcome Back!</h2>
+      <p>Log in to access your account, view your orders, and continue shopping for fresh produce.</p>
+    </div>
+    <div class="register-info" style="display: none;">
+      <h2>Connect With Us</h2>
+      <p>Join our community to get fresh produce directly from farmers and support a sustainable food system.</p>
+    </div>
+    <div class="form-section">
+      <h1 class="page-heading">SEED2SALE</h1>
+      <p class="page-subheading">Customer Portal</p>
+      <h2 id="formTitle" style="font-size: 1.3rem; font-weight: 500; margin-bottom: 1.5rem;">Login</h2>
+      <!-- Login Form -->
+      <form id="loginForm">
+        <input type="text" id="loginUsername" placeholder="Username or Email" required>
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button type="submit">Login</button>
+      </form>
+      <!-- Create Account Form (hidden by default) -->
+      <form id="registerForm">
+        <input type="text" id="registerUsername" placeholder="Create Username" required>
+        <input type="email" id="registerEmail" placeholder="Email" required>
+        <input type="password" id="registerPassword" placeholder="Create Password" required>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+        <input type="text" id="registerPhone" placeholder="Phone Number" required>
+        <button type="submit">Create Account</button>
+      </form>
+      <span class="switch-link" id="switchToRegister">Create an account</span>
+      <span class="switch-link" id="switchToLogin" style="display:none;">Already have an account? Login</span>
+      <div id="message"></div>
+    </div>
+  </div>
+  <script>
+    // Switch between forms
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const switchToRegister = document.getElementById('switchToRegister');
+    const switchToLogin = document.getElementById('switchToLogin');
+    const formTitle = document.getElementById('formTitle');
+    const message = document.getElementById('message');
+    const authContainer = document.getElementById('authContainer');
+    const loginInfoPanel = document.querySelector('.login-info');
+    const registerInfoPanel = document.querySelector('.register-info');
+
+    switchToRegister.onclick = function() {
+      authContainer.classList.add('register-view');
+      loginInfoPanel.style.display = 'none';
+      registerInfoPanel.style.display = 'flex';
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'grid';
+      switchToRegister.style.display = 'none';
+      switchToLogin.style.display = 'block';
+      formTitle.textContent = 'Create Account';
+      message.textContent = '';
+    };
+    switchToLogin.onclick = function() {
+      authContainer.classList.remove('register-view');
+      loginInfoPanel.style.display = 'block';
+      registerInfoPanel.style.display = 'none';
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
+      switchToRegister.style.display = 'block';
+      switchToLogin.style.display = 'none';
+      formTitle.textContent = 'Login';
+      message.textContent = '';
+    };
+
+    // Initial setup to make the container wide
+    (function() {
+        authContainer.style.maxWidth = '800px';
+        authContainer.style.display = 'grid';
+        authContainer.style.gridTemplateColumns = '40% 60%';
+    })();
+
+    // Check for #register hash on page load
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.location.hash === '#register') {
+        // Use a small timeout to ensure everything is loaded before clicking
+        setTimeout(() => switchToRegister.click(), 100);
+      }
+    });
+
+    // Function to validate password strength
+    function validatePassword(password) {
+        if (password.length < 8) {
+            return "Password must be at least 8 characters long.";
+        }
+        // Check for at least one number
+        if (!/\d/.test(password)) {
+            return "Password must contain at least one number.";
+        }
+        // Check for at least one symbol (non-alphanumeric character)
+        if (!/[\W_]/.test(password)) {
+            return "Password must contain at least one symbol (e.g., !@#$%).";
+        }
+        if (!/^[A-Z]/.test(password)) {
+    return "Password must start with a capital letter.";
+    }
+
+        return null; // Indicates password is valid
+    }
+ 
+
+
+
+    // A reusable function to handle API requests
+    async function handleApiRequest(url, body, successCallback) {
+      message.textContent = '';
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (response.ok) {
+          message.style.color = 'green';
+          message.textContent = result.message;
+          if (successCallback) {
+            successCallback(result);
+          }
+        } else {
+          message.style.color = 'red';
+          message.textContent = result.message || 'An error occurred.';
+        }
+      } catch (error) {
+        message.style.color = 'red';
+        message.textContent = 'Could not connect to the server.';
+      }
+    }
+
+
+    // Register (Create Account)
+    registerForm.onsubmit = function(e) {
+      e.preventDefault();
+      const username = document.getElementById('registerUsername').value;
+      const password = document.getElementById('registerPassword').value;
+      const email = document.getElementById('registerEmail').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const phone = document.getElementById('registerPhone').value;
+
+      const passwordError = validatePassword(password);
+      if (passwordError) {
+        message.style.color = 'red';
+        message.textContent = passwordError;
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        message.style.color = 'red';
+        message.textContent = 'Passwords do not match.';
+        return;
+      }
+
+    
+
+      function isValidPhoneNumber(phone) {
+  const phonePattern = /^[0-9]{10}$/;
+  return phonePattern.test(phone);
+}
+
+if (!isValidPhoneNumber(phone)) {
+  message.style.color = 'red';
+  message.textContent = 'Phone number must be exactly 10 digits.';
+  return;
+}
+
+      handleApiRequest('http://localhost:8080/api/register/customer', { username, password, email, phone }, () => switchToLogin.click());
+    };
+
+    // Login
+    loginForm.onsubmit = function(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      handleApiRequest('http://localhost:8080/api/login/customer', { username, password }, () => {
+        localStorage.setItem('loggedInUser', username);
+        setTimeout(() => { window.location.replace('index.html'); }, 1000);
+      });
+    };
+  </script>
+</body>
+</html>

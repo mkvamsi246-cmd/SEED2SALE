@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Developer Dashboard - SEED2SALE</title>
+  <style>
+    /* ---------- GLOBAL STYLES ---------- */
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      color: #343a40;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    /* ---------- HEADER ---------- */
+    .main-header {
+      background: white;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-title {
+      color: #c62828;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    #logoutBtn {
+      background: transparent;
+      color: #c62828;
+      border: 1px solid #c62828;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    #logoutBtn:hover {
+      background: #c62828;
+      color: white;
+    }
+
+    /* ---------- WIDGETS & CARDS ---------- */
+    .widget { 
+      background: white; 
+      padding: 2rem; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+      margin-bottom: 2rem; 
+    }
+    h3 { 
+      color: #343a40; 
+      border-bottom: 1px solid #dee2e6; 
+      padding-bottom: 0.75rem; 
+      margin-top: 0; 
+      margin-bottom: 1.5rem;
+    }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .stat-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 1.5rem; border-radius: 8px; text-align: center; }
+    .stat-item .count { font-size: 2.5rem; font-weight: 700; color: #2e7d32; }
+    .order-list .order { border: 1px solid #dee2e6; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    .order-list .order.new { border-left: 4px solid #2e7d32; background: #f8f9fa; }
+    .order-list ul { list-style: none; padding: 0; margin-top: 0.75rem; }
+    .order-list li { background: #e9ecef; padding: 0.5rem 0.75rem; border-radius: 4px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    #resetDataBtn { background: #d32f2f; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <h1 class="header-title">Developer Dashboard</h1>
+    <button id="logoutBtn">Logout</button>
+  </header>
+  <div class="container">
+
+    <div class="widget">
+      <h3>Site Management</h3>
+      <button id="resetDataBtn">Clear All Site Data</button>
+    </div>
+
+    <div class="widget">
+      <h3>User Statistics</h3>
+      <div class="stats">
+        <div class="stat-item">
+          <div>Registered Customers</div>
+          <div id="userCount" class="count">0</div>
+        </div>
+        <div class="stat-item">
+          <div>Registered Farmers</div>
+          <div id="farmerCount" class="count">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <h3>Recent Order Notifications</h3>
+      <div id="orderList" class="order-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // Protect this page
+    if (sessionStorage.getItem('devLoggedIn') !== 'true') {
+      window.location.href = 'developer-login.html';
+    }
+
+    // --- WIDGETS LOGIC ---
+    window.onload = async function() {
+      // 1. Fetch User Statistics from the backend
+      try {
+        const statsResponse = await fetch('http://localhost:8080/api/admin/stats');
+        const stats = await statsResponse.json();
+        document.getElementById('userCount').textContent = stats.customerCount;
+        document.getElementById('farmerCount').textContent = stats.farmerCount;
+      } catch (error) {
+        console.error("Could not fetch stats:", error);
+        document.getElementById('userCount').textContent = 'N/A';
+        document.getElementById('farmerCount').textContent = 'N/A';
+      }
+
+      // 2. Fetch Orders from the backend
+      const orderListContainer = document.getElementById('orderList');
+      try {
+        const ordersResponse = await fetch('http://localhost:8080/api/orders');
+        const orders = await ordersResponse.json();
+        if (orders.length === 0) {
+          orderListContainer.innerHTML = '<p>No orders have been placed yet.</p>';
+          return;
+        }
+        orders.slice().reverse().forEach(order => {
+          const orderDiv = document.createElement('div');
+          orderDiv.className = order.viewed ? 'order' : 'order new';
+          let cartItemsHTML = '<ul>';
+          order.cart.forEach(item => {
+            cartItemsHTML += `<li>${item.product} - ₹${item.price} (<b>Farmer:</b> ${item.farmerName})</li>`;
+          });
+          cartItemsHTML += '</ul>';
+
+          orderDiv.innerHTML = `
+            <strong>Order ID:</strong> ${order.orderId || order.id}<br>
+            <strong>Customer:</strong> ${order.name} (${order.phone})<br>
+            <strong>Address:</strong> ${order.address}<br>
+            <strong>Items:</strong> ${cartItemsHTML}
+          `;
+          orderListContainer.appendChild(orderDiv);
+        });
+      } catch (error) {
+        console.error("Could not fetch orders:", error);
+        orderListContainer.innerHTML = '<p>Error loading orders.</p>';
+      }
+    };
+
+    // --- MANAGEMENT BUTTONS ---
+    document.getElementById('resetDataBtn').onclick = async function() {
+      if (confirm("DANGER: This will clear all site data including users, farmers, products, and orders. Are you sure?")) {
+        try {
+          await fetch('http://localhost:8080/api/admin/clear-all-data', { method: 'DELETE' });
+          alert("All site data has been cleared from the database. The page will now reload.");
+          window.location.reload();
+        } catch (error) {
+          alert("Failed to clear site data. Check the server connection.");
+        }
+      }
+    };
+
+    document.getElementById('logoutBtn').onclick = function() {
+      sessionStorage.removeItem('devLoggedIn');
+      window.location.href = 'index.html';
+    };
+  </script>
+</body>
+</html>

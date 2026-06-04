@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - SEED2SALE</title>
+  <style>
+    /* ---------- GENERAL & LAYOUT ---------- */
+    * { box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #343a40;
+      background: linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05)), url('https://i.pinimg.com/736x/ae/4b/c4/ae4bc498add1f154fccd8c65d3f17c50.jpg') center/cover no-repeat fixed;
+      margin: 0;
+      overflow: hidden; /* Prevent the whole page from scrolling */
+    }
+
+    /* ---------- HEADER ---------- */
+    .page-header {
+      background: white;
+      padding: 1.5rem 0;
+      text-align: center;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .page-header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      color: #2e7d32;
+      font-weight: 700;
+    }
+    .back-link {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      color: #343a40;
+      background: #f1f1f1;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .back-link svg { width: 28px; height: 28px; }
+    .cart-link {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      color: #343a40;
+      background: #f1f1f1;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cart-link svg { width: 28px; height: 28px; }
+    .page-header p {
+      margin: 0.25rem 0 1rem 0;
+      font-size: 1.2rem;
+      color: #6c757d;
+    }
+    
+    /* ---------- MAIN LAYOUT ---------- */
+    .main-container {
+      display: grid;
+      grid-template-columns: 260px 1fr; /* Sidebar and main content */
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ---------- CATEGORY SIDEBAR ---------- */
+    .category-sidebar {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2rem 1.5rem;
+      border-right: 1px solid #e9ecef;
+      height: calc(100vh - 145px); /* Full height minus header */
+      position: sticky;
+      top: 145px; /* Stick below header */
+    }
+    .category-sidebar h2 {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+    .category-sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .category-sidebar li a {
+      display: block;
+      padding: 0.8rem 1rem;
+      color: #495057;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .category-sidebar li a:hover {
+      background-color: #f0fdf4;
+      color: #2e7d32;
+    }
+    .category-sidebar li a.active {
+      background-color: #2e7d32;
+      color: white;
+      font-weight: 600;
+    }
+
+    /* ---------- PRODUCT DISPLAY AREA ---------- */
+    .product-display {
+      padding: 2rem;
+      height: calc(100vh - 145px); /* Full height minus header */
+      overflow-y: auto; /* Allow this area to scroll independently */
+      background: rgba(248, 249, 250, 0.75);
+    }
+    #productSearch {
+      padding: 0.75rem 1rem;
+      width: 100%;
+      font-size: 1rem;
+      border-radius: 25px;
+      border: 1px solid #ced4da;
+      transition: box-shadow 0.2s;
+    }
+    #productSearch:focus {
+      outline: none;
+      border-color: #80bdff;
+      box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+
+    .display-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .display-header .title-container {
+      flex: 1;
+    }
+    .display-header h3 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+    .display-header .search-container {
+      flex: 2;
+      text-align: center;
+    }
+
+    #productsGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    /* ---------- PRODUCT CARD ---------- */
+    .product-card { 
+      background: white; 
+      border-radius: 15px; 
+      border: 1px solid #e9ecef;
+      text-align: center; 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden;
+      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    .product-card img { 
+      width: 100%;
+      height: 220px; 
+      object-fit: cover; 
+    }
+    .card-content {
+      padding: 1rem 1.5rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .product-card h3 { 
+      margin: 0 0 0.5rem 0; 
+      font-size: 1.25rem;
+    }
+    .card-details {
+      color: #adb5bd;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-footer .card-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #343a40;
+    }
+    .card-footer .add-to-cart-btn { 
+      background: #2e7d32;
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .card-footer .add-to-cart-btn:hover {
+      background-color: #1b5e20;
+      transform: scale(1.1);
+    }
+    .card-footer .add-to-cart-btn svg {
+      stroke: white;
+      stroke-width: 2.5;
+    }
+    .product-card .remove-btn {
+      background: #d32f2f;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-card .remove-btn:hover {
+      background: #c62828;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <a href="index.html" class="back-link" title="Back to Home"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></a>
+    <h1>SEED2SALE</h1>
+    <p>Fresh Produce Directly From The Farm</p>
+    <a href="cart.html" class="cart-link" title="View Cart"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></a>
+  </header>
+
+  <div class="main-container">
+    <aside class="category-sidebar">
+      <h2>Categories</h2>
+      <ul id="categoryList">
+        <li><a href="#" class="category-link active" data-category="All">All Products</a></li>
+        <li><a href="#" class="category-link" data-category="Cereals">Cereals</a></li>
+        <li><a href="#" class="category-link" data-category="Fruits">Fruits</a></li>
+        <li><a href="#" class="category-link" data-category="Vegetables">Vegetables</a></li>
+        <li><a href="#" class="category-link" data-category="Pulses">Pulses</a></li>
+        <li><a href="#" class="category-link" data-category="Milk_Products">Milk Products</a></li>
+      </ul>
+    </aside>
+
+    <main class="product-display">
+      <div class="display-header">
+        <div class="title-container">
+          <h3 id="categoryTitle">All Products</h3>
+        </div>
+        <div class="search-container">
+          <input type="search" id="productSearch" placeholder="Search for products...">
+        </div>
+        <div class="title-container"></div> <!-- Spacer to balance the flex layout -->
+      </div>
+      <section class="products" id="productsGrid"></section>
+    </main>
+  </div>
+
+  <script>
+    // ---------- CART FUNCTIONALITY ----------
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    const loggedInFarmer = localStorage.getItem('loggedInFarmer');
+    
+    function addToCart(product, price, farmerName) {
+      if (!loggedInUser) {
+        // Using a more professional notification can be an improvement
+        alert("Please log in as a customer to add products to your cart.");
+        window.location.href = "login.html";
+        return;
+      }
+      // Get existing cart from localStorage or initialize a new one
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({ product, price, farmerName });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      // A toast notification would be better than an alert
+      alert(`Added "${product}" to your cart!`);
+    }
+
+    // ---------- DISPLAY PRODUCTS IN TABS ----------
+    let allProducts = []; // Cache for all products
+
+    async function displayProducts() {
+      const productsGrid = document.getElementById('productsGrid');
+      productsGrid.innerHTML = '<p>Loading products...</p>';
+
+      try {
+        const response = await fetch('http://localhost:8080/api/products');
+        allProducts = await response.json();
+        filterProducts('All'); // Initially display all products
+      } catch (error) { 
+        productsGrid.innerHTML = '<p style="text-align: center; color: #d32f2f;">Could not load products. Is the backend server running?</p>';
+      }
+    }
+
+    function renderProducts(productsToRender) {
+      const productsGrid = document.getElementById('productsGrid');
+      productsGrid.innerHTML = '';
+
+      if (productsToRender.length === 0) {
+        productsGrid.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 3rem 0;">No products found in this category or for this search.</p>';
+        return;
+      }
+
+      productsToRender.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.dataset.category = product.type.replace(' ', '_');
+
+        let removeButton = '';
+        if (loggedInFarmer && loggedInFarmer === product.farmerName) {
+          removeButton = `<button onclick="removeProduct(${product.id})" class="remove-btn" title="Remove Product">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>`;
+        }
+
+        card.innerHTML = `
+          ${removeButton}
+          <img src="http://localhost:8080/images/${product.image}" alt="${product.name}">
+          <div class="card-content">
+            <div>
+              <h3>${product.name}</h3>
+              <div class="card-details">
+                <span>${product.weight} ${product.unit}</span> &bull; <span>By ${product.farmerName}</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="card-price">₹${product.price}</div>
+              <button class="add-to-cart-btn" onclick="addToCart('${product.name} (${product.weight} ${product.unit})', ${product.price}, '${product.farmerName}')" title="Add to Cart">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </button>
+            </div>
+          </div>
+        `;
+        productsGrid.appendChild(card);
+      });
+    }
+
+    function filterProducts(category) {
+      document.getElementById('categoryTitle').textContent = category.replace('_', ' ');
+      let filtered = allProducts;
+      if (category !== 'All') {
+        filtered = allProducts.filter(p => p.type.replace(' ', '_') === category);
+      }
+      renderProducts(filtered);
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.getElementById('categoryList').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (e.target.classList.contains('category-link')) {
+        // Remove active class from all links
+        document.querySelectorAll('.category-link').forEach(link => link.classList.remove('active'));
+        // Add active class to the clicked link
+        e.target.classList.add('active');
+        const category = e.target.dataset.category;
+        filterProducts(category);
+      }
+    });
+
+    document.getElementById('productSearch').addEventListener('keyup', function() {
+      const searchTerm = this.value.toLowerCase();
+      const activeCategoryLink = document.querySelector('.category-link.active');
+      const activeCategory = activeCategoryLink ? activeCategoryLink.dataset.category : 'All';
+
+      let productsToSearch = allProducts;
+      if (activeCategory !== 'All') {
+        productsToSearch = allProducts.filter(p => p.type.replace(' ', '_') === activeCategory);
+      }
+
+      const searchResults = productsToSearch.filter(p => 
+        p.name.toLowerCase().includes(searchTerm) || 
+        p.farmerName.toLowerCase().includes(searchTerm)
+      );
+      renderProducts(searchResults);
+    });
+
+    // ---------- INITIALIZATION ----------
+    async function removeProduct(id) {
+      if (!confirm("Are you sure you want to remove this product?")) return;
+      await fetch(`http://localhost:8080/api/products/${id}`, { method: 'DELETE' });
+      // Refetch all products and re-render
+      const activeCategoryLink = document.querySelector('.category-link.active');
+      const activeCategory = activeCategoryLink ? activeCategoryLink.dataset.category : 'All';
+      await displayProducts();
+      filterProducts(activeCategory);
+    }
+
+    displayProducts();
+  </script>
+</body>
+</html>

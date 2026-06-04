@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Farmer Dashboard - SEED2SALE</title>
+  <style>
+    /* ---------- GLOBAL STYLES ---------- */
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8f9fa; 
+      color: #343a40;
+      margin: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    /* ---------- HEADER ---------- */
+    .main-header {
+      background: white;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-title {
+      color: #2e7d32;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    .header-subtitle {
+      color: #6c757d;
+      margin: 0;
+    }
+    #logoutBtn {
+      background: transparent;
+      color: #c62828;
+      border: 1px solid #c62828;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    #logoutBtn:hover {
+      background: #c62828;
+      color: white;
+    }
+
+    /* ---------- WIDGETS & CARDS ---------- */
+    .widget { 
+      background: white; 
+      padding: 2rem; 
+      border-radius: 15px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+      margin-bottom: 2rem; 
+    }
+    h2, h3 { 
+      color: #343a40; 
+      border-bottom: 1px solid #dee2e6; 
+      padding-bottom: 0.75rem; 
+      margin-top: 0; 
+      margin-bottom: 1.5rem;
+    }
+    .product-card, .order-card {
+      border: 1px solid #e9ecef;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .order-card {
+      background: #f8f9fa;
+      display: block;
+    }
+    .order-card ul { list-style-type: disc; padding-left: 20px; }
+
+    /* ---------- FORM STYLES ---------- */
+    input, button, select { 
+      width: 100%; 
+      margin-bottom: 1rem; 
+      padding: 0.8rem 1rem; 
+      border: 1px solid #ced4da; 
+      border-radius: 8px; 
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    button { 
+      background: #2e7d32; 
+      color: #fff; 
+      border: none; 
+      cursor: pointer; 
+      font-weight: 600;
+      border-radius: 25px;
+      transition: background-color 0.2s;
+    }
+    button:hover { background-color: #1b5e20; }
+    .remove-btn { background: #d32f2f; width: auto; padding: 0.5rem 1rem; }
+    .remove-btn:hover { background: #c62828; }
+    #productImagePreview { width: 100%; max-width: 200px; object-fit: cover; margin: 0 auto 1rem auto; display: none; border-radius: 8px; }
+    #message { color: green; margin-top: 1rem;}
+  </style>
+</head>
+<body>
+<header class="main-header">
+  <div>
+    <h1 class="header-title">SEED2SALE</h1>
+    <p class="header-subtitle">Farmer Dashboard</p>
+  </div>
+  <button id="logoutBtn">Logout</button>
+</header>
+<div class="container">
+  <div class="widget">
+    <h2>Add Product</h2>
+    <form id="addProductForm">
+  <select id="farmerState" onchange="handleStateChange()" required>
+    <option value="" disabled selected>Select your state</option>
+    <option value="Andhra Pradesh">Andhra Pradesh</option>
+    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+    <option value="Assam">Assam</option>
+    <option value="Bihar">Bihar</option>
+    <option value="Chandigarh">Chandigarh</option>
+    <option value="Chhattisgarh">Chhattisgarh</option>
+    <option value="Delhi">Delhi</option>
+    <option value="Goa">Goa</option>
+    <option value="Gujarat">Gujarat</option>
+    <option value="Haryana">Haryana</option>
+    <option value="Himachal Pradesh">Himachal Pradesh</option>
+    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+    <option value="Jharkhand">Jharkhand</option>
+    <option value="Karnataka">Karnataka</option>
+    <option value="Kerala">Kerala</option>
+    <option value="Ladakh">Ladakh</option>
+    <option value="Madhya Pradesh">Madhya Pradesh</option>
+    <option value="Maharashtra">Maharashtra</option>
+    <option value="Manipur">Manipur</option>
+    <option value="Meghalaya">Meghalaya</option>
+    <option value="Mizoram">Mizoram</option>
+    <option value="Nagaland">Nagaland</option>
+    <option value="Odisha">Odisha</option>
+    <option value="Puducherry">Puducherry</option>
+    <option value="Punjab">Punjab</option>
+    <option value="Rajasthan">Rajasthan</option>
+    <option value="Sikkim">Sikkim</option>
+    <option value="Tamil Nadu">Tamil Nadu</option>
+    <option value="Telangana">Telangana</option>
+    <option value="Tripura">Tripura</option>
+    <option value="Uttar Pradesh">Uttar Pradesh</option>
+    <option value="Uttarakhand">Uttarakhand</option>
+    <option value="West Bengal">West Bengal</option>
+  </select>
+  <select id="farmerDistrict" required disabled>
+    <option value="" disabled selected>Select your district</option>
+  </select>
+  <select id="productType" onchange="handleProductTypeChange()" required>
+    <option value="" disabled selected>Select product type</option>
+    <option value="Cereals">Cereals</option>
+    <option value="Fruits">Fruits</option>
+    <option value="Pulses">Pulses</option>
+    <option value="Vegetables">Vegetables</option>
+    <option value="Milk Products">Milk Products</option>
+  </select>
+  <select id="productName" onchange="handleProductNameChange()" required disabled>
+    <option value="" disabled selected>Select product name</option>
+  </select>
+  <div style="display: flex; gap: 1rem;">
+    <input type="number" id="productWeight" placeholder="Weight" required min="1" style="flex-grow: 2;">
+    <select id="weightUnit" required style="flex-grow: 1;">
+      <option value="kg">kg</option>
+      <option value="tons">tons</option>
+    </select>
+  </div>
+  <input type="number" id="productPrice" placeholder="Price (₹)" required min="1">
+  <input type="file" id="productImage" accept="image/*" required>
+  <img id="productImagePreview" alt="Preview">
+  <button type="submit">Add Product</button>
+</form>
+    <div id="message"></div>
+  </div>
+  <div class="widget">
+    <h2>Farmer Tools</h2>
+    <p>Analyze seed quality to make informed decisions before planting.</p>
+    <button onclick="window.location.href='seed-analysis.html'" style="width: auto; padding: 0.6rem 1.2rem;">Open Seed Analysis</button>
+  </div>
+  <div class="widget">
+    <h3>Your Added Products</h3>
+    <div id="myProducts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;"></div>
+    <button id="clearAllProductsBtn" class="remove-btn" style="margin-top: 1rem; width: auto;">Clear All My Products</button>
+  </div>
+  <div class="widget">
+    <h3>Incoming Orders</h3>
+    <div id="myOrders"></div>
+  </div>
+</div>
+  
+<script>
+    const districtsByState = {
+        "Andhra Pradesh": ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Krishna", "Kurnool", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa"],
+        "Arunachal Pradesh": ["Tawang", "West Kameng", "East Kameng", "Papum Pare", "Kurung Kumey", "Kra Daadi", "Lower Subansiri", "Upper Subansiri", "West Siang", "East Siang", "Siang", "Upper Siang", "Lower Siang", "Lower Dibang Valley", "Dibang Valley", "Anjaw", "Lohit", "Namsai", "Changlang", "Tirap", "Longding"],
+        "Assam": ["Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tinsukia", "Udalguri", "West Karbi Anglong"],
+        "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
+        "Chhattisgarh": ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sukma", "Surajpur", "Surguja"],
+        "Goa": ["North Goa", "South Goa"],
+        "Gujarat": ["Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot", "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"],
+        "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+        "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+        "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahebganj", "Seraikela Kharsawan", "Simdega", "West Singhbhum"],
+        "Karnataka": ["Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar", "Chamarajanagar", "Chikballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir"],
+        "Kerala": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
+        "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Hoshangabad", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Mandla", "Mandsaur", "Morena", "Narsinghpur", "Neemuch", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+        "Maharashtra": ["Ahmednagar", "Akola", "Amravati", "Aurangabad", "Beed", "Bhandara", "Buldhana", "Chandrapur", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar", "Nashik", "Osmanabad", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"],
+        "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
+        "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+        "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"],
+        "Nagaland": ["Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Peren", "Phek", "Tuensang", "Wokha", "Zunheboto"],
+        "Odisha": ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Sonepur", "Sundargarh"],
+        "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala", "Rupnagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Tarn Taran"],
+        "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Baran", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+        "Sikkim": ["East Sikkim", "North Sikkim", "South Sikkim", "West Sikkim"],
+        "Tamil Nadu": ["Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli", "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"],
+        "Telangana": ["Adilabad", "Bhadradri Kothagudem", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Komaram Bheem", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal Rural", "Warangal Urban", "Yadadri Bhuvanagiri"],
+        "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
+        "Uttar Pradesh": ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddh Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kheri", "Kushinagar", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
+        "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+        "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"],
+        "Chandigarh": ["Chandigarh"],
+        "Delhi": ["Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"],
+        "Jammu and Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+        "Ladakh": ["Kargil", "Leh"],
+        "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"]
+    };
+
+    const productsByType = {
+        "Cereals": ["Rice", "Wheat", "Corn", "Barley", "Oats", "Millet", "Sorghum"],
+        "Fruits": ["Apple", "Banana", "Mango", "Orange", "Grapes", "Pomegranate", "Guava", "Papaya"],
+        "Pulses": ["Lentils (Dal)", "Chickpeas (Chana)", "Black Gram (Urad)", "Green Gram (Moong)", "Pigeon Pea (Tur)"],
+        "Vegetables": ["Tomato", "Potato", "Onion", "Carrot", "Broccoli", "Spinach", "Cauliflower", "Brinjal"],
+        "Milk Products": ["Milk", "Cheese", "Yogurt", "Butter"]
+    };
+
+    function handleStateChange() {
+        const stateDropdown = document.getElementById('farmerState');
+        const districtDropdown = document.getElementById('farmerDistrict');
+        const selectedState = stateDropdown.value;
+
+        districtDropdown.innerHTML = '<option value="" disabled selected>Select your district</option>';
+        districtDropdown.disabled = true;
+
+        if (selectedState && districtsByState[selectedState]) {
+            districtDropdown.disabled = false;
+            districtsByState[selectedState].forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtDropdown.appendChild(option);
+            });
+        }
+    }
+
+    function handleProductTypeChange() {
+        const typeDropdown = document.getElementById('productType');
+        const nameDropdown = document.getElementById('productName');
+        const selectedType = typeDropdown.value;
+
+        nameDropdown.innerHTML = '<option value="" disabled selected>Select product name</option>';
+        nameDropdown.disabled = true;
+
+        if (selectedType && productsByType[selectedType]) {
+            nameDropdown.disabled = false;
+            productsByType[selectedType].forEach(productName => {
+                const option = document.createElement('option');
+                option.value = productName;
+                option.textContent = productName;
+                nameDropdown.appendChild(option);
+            });
+        }
+    }
+
+    function handleProductNameChange() {
+        // This function can be used for future logic if needed when a product name is selected.
+    }
+
+    document.getElementById('productImage').onchange = function (evt) {
+        const [file] = this.files;
+        if (file) {
+            const preview = document.getElementById('productImagePreview');
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        }
+    };
+
+document.getElementById('addProductForm').onsubmit = async function (event) {
+    event.preventDefault();
+
+    const product = {
+        name: document.getElementById('productName').value,
+        price: parseFloat(document.getElementById('productPrice').value),
+        type: document.getElementById('productType').value,
+        weight: parseFloat(document.getElementById('productWeight').value),
+        unit: document.getElementById('weightUnit').value,
+        farmerState: document.getElementById('farmerState').value,
+        farmerDistrict: document.getElementById('farmerDistrict').value,
+        farmerName: localStorage.getItem('loggedInFarmer') // Assuming the farmer's username is stored
+    };
+
+    const imageFile = document.getElementById('productImage').files[0];
+    const formData = new FormData();
+    formData.append('product', new Blob([JSON.stringify(product)], { type: 'application/json' }));
+    if (imageFile) formData.append('image', imageFile);
+
+    const messageDiv = document.getElementById('message');
+
+    try {
+        const response = await fetch('http://localhost:8080/api/products', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!product.farmerName) {
+            throw new Error("You must be logged in as a farmer to add products.");
+        }
+
+        if (response.ok) {
+            const data = await response.json();
+            alert('Product added successfully!');
+            console.log(data);
+        } else {
+            console.error('Error:', response.status, await response.text());
+            messageDiv.style.color = 'red';
+            messageDiv.textContent = 'Failed to add product. Please check your inputs and try again.';
+        }
+    } catch (error) {
+        console.error('Fetch error:', error);
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = error.message || 'An error occurred while adding the product.';
+    }
+};
+
+const loggedInFarmer = localStorage.getItem('loggedInFarmer');
+
+// Protect this page
+if (!loggedInFarmer) {
+    alert("Please log in as a farmer to view your dashboard.");
+    window.location.href = 'farmer-login.html';
+}
+
+// Logout functionality
+document.getElementById('logoutBtn').onclick = function() {
+    localStorage.removeItem('loggedInFarmer');
+    alert("You have been logged out.");
+    window.location.href = 'index.html';
+};
+
+async function displayMyProducts() {
+    const productsContainer = document.getElementById('myProducts');
+    productsContainer.innerHTML = "<p>Loading your products...</p>";
+
+    try {
+        const response = await fetch('http://localhost:8080/api/products');
+        const allProducts = await response.json();
+        const myProducts = allProducts.filter(p => p.farmerName === loggedInFarmer);
+
+        if (myProducts.length === 0) {
+            productsContainer.innerHTML = "<p>You have not added any products yet.</p>";
+            return;
+        }
+
+        productsContainer.innerHTML = ""; // Clear loading message
+        myProducts.forEach(product => {
+            const productCard = document.createElement('div');
+            productCard.className = 'product-card';
+            productCard.innerHTML = `
+                <img src="http://localhost:8080/images/${product.image}" alt="${product.name}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+                <div style="flex-grow: 1; padding: 0.5rem 0;">
+                    <h4 style="margin: 0 0 0.5rem 0;">${product.name}</h4>
+                    <p style="margin: 0; color: #6c757d;">₹${product.price} per ${product.unit}</p>
+                </div>
+                <button class="remove-btn" onclick="removeProduct(${product.id})">Remove</button>
+            `;
+            productsContainer.appendChild(productCard);
+        });
+    } catch (error) {
+        productsContainer.innerHTML = "<p>Could not load your products.</p>";
+        console.error("Failed to fetch products:", error);
+    }
+}
+
+async function displayMyOrders() {
+    const ordersContainer = document.getElementById('myOrders');
+    ordersContainer.innerHTML = "<p>Loading incoming orders...</p>";
+
+    try {
+        const response = await fetch('http://localhost:8080/api/orders');
+        const allOrders = await response.json();
+        // Filter orders to find items that belong to the logged-in farmer
+        const myOrders = allOrders.filter(order => order.cart.some(item => item.farmerName === loggedInFarmer));
+
+        if (myOrders.length === 0) {
+            ordersContainer.innerHTML = "<p>You have no incoming orders.</p>";
+            return;
+        }
+
+        ordersContainer.innerHTML = ""; // Clear loading message
+        myOrders.forEach(order => {
+            const itemsForThisFarmer = order.cart.filter(item => item.farmerName === loggedInFarmer);
+            let itemsHTML = '<ul>';
+            itemsForThisFarmer.forEach(item => {
+                itemsHTML += `<li>${item.product} - ₹${item.price}</li>`;
+            });
+            itemsHTML += '</ul>';
+
+            const orderCard = document.createElement('div');
+            orderCard.className = 'order-card';
+            orderCard.innerHTML = `
+              <h4>Order ID: #${order.id} (from ${order.name})</h4>
+              <p><strong>Shipping to:</strong> ${order.address}</p>
+              <p><strong>Contact:</strong> ${order.phone}</p>
+              <p><strong>Items ordered from you:</strong></p>
+              ${itemsHTML}
+            `;
+            ordersContainer.appendChild(orderCard);
+        });
+    } catch (error) {
+        ordersContainer.innerHTML = "<p>Could not load your orders.</p>";
+        console.error("Failed to fetch orders:", error);
+    }
+}
+
+// Initial data load when the page is opened
+window.onload = function() {
+    displayMyProducts();
+    displayMyOrders();
+};
+</script>
+
+</body>
+</html>

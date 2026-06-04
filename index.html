@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEED2SALE</title>
+  <style>
+    /* ---------- MODERN RESET & GLOBAL STYLES ---------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; } 
+    html { scroll-behavior: smooth; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6; 
+      background: #fff; 
+      color: #343a40;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    a { color: #2e7d32; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    section { padding: 4rem 0; }
+
+    /* ---------- NAVBAR ---------- */
+    .main-header { 
+      background: rgba(255, 255, 255, 0.95);
+      padding: 1rem 0;
+      color: #333; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+    .main-header nav { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .logo-container { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-container h1 { font-size: 1.5rem; color: #2e7d32; }
+    .logo-container img { height: 40px; border-radius: 50%; }
+    
+    .main-nav ul { list-style: none; display: flex; gap: 2rem; }
+    .main-nav ul li a { color: #343a40; font-weight: 500; padding: 0.5rem 0; position: relative; }
+    .main-nav ul li a::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #2e7d32;
+        transition: width 0.3s ease;
+    }
+    .main-nav ul li a:hover::after, .main-nav ul li a.active::after { width: 100%; }
+
+    .nav-actions button { 
+      background: transparent; 
+      color: #2e7d32; 
+      border: 1px solid #2e7d32; 
+      padding: 0.5rem 1rem; 
+      border-radius: 20px; 
+      cursor: pointer; 
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .nav-actions button:hover { background: #2e7d32; color: white; }
+    .nav-actions a + a { margin-left: 0.5rem; }
+    .nav-actions .admin-btn { border-color: #c62828; color: #c62828; }
+    .nav-actions .admin-btn:hover { background: #c62828; color: white; }
+
+    /* ---------- DROPDOWN STYLES ---------- */
+    .nav-actions {
+        display: flex;
+        align-items: center;
+    }
+    #auth-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .dropdown .nav-btn {
+        /* Reusing existing button styles */
+        background: transparent; color: #2e7d32; border: 1px solid #2e7d32; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; font-weight: 500; transition: all 0.2s ease;
+    }
+    .dropdown .nav-btn:hover { background: #2e7d32; color: white; }
+    .dropdown .signup-btn { background: #2e7d32; color: white; }
+    .dropdown .signup-btn:hover { background: #1b5e20; }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #ffffff;
+        min-width: 160px;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+        z-index: 1;
+        right: 0; /* Align dropdown to the right edge of the button */
+        border-radius: 8px;
+        overflow: hidden; /* Ensures children have rounded corners */
+    }
+    .dropdown-content a { color: black; padding: 12px 16px; text-decoration: none; display: block; }
+    .dropdown-content a:hover { background-color: #f1f1f1; }
+    .dropdown:hover .dropdown-content { display: block; }
+    .dropdown:hover .nav-btn { background: #2e7d32; color: white; }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 100vh;
+      color: white;
+      background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://i.pinimg.com/736x/7a/76/1d/7a761d0c69df3858fceff11ef8708f48.jpg') center/cover no-repeat;
+    }
+    .hero-content { max-width: 800px; }
+    .hero h2 { font-size: 3.5rem; margin-bottom: 1rem; line-height: 1.2; }
+    .hero p { font-size: 1.2rem; margin-bottom: 2rem; max-width: 650px; margin-left: auto; margin-right: auto; }
+    .hero .cta-button { 
+      background: #ffc107; 
+      color: #000; 
+      padding: 1rem 2.5rem; 
+      border: none; 
+      border-radius: 30px; 
+      cursor: pointer; 
+      font-weight: bold; 
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: transform 0.2s ease;
+    }
+    .hero .cta-button:hover { transform: scale(1.05); }
+    #welcomeMessage { margin-top: 2rem; font-size: 1.1rem; font-weight: 500; }
+
+    /* ---------- HOW IT WORKS & WHY US SECTIONS (SHARED BACKGROUND) ---------- */
+    .how-it-works, .why-us {
+      background: linear-gradient(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88)), url('https://i.pinimg.com/1200x/2b/6d/80/2b6d80370c563b46e20963f1718c6f57.jpg') center/cover no-repeat fixed;
+    }
+    .how-it-works h2 { text-align: center; margin-bottom: 3rem; font-size: 2.5rem; }
+    .steps-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; text-align: center; }
+    .step { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .step h3 { font-size: 1.5rem; color: #2e7d32; margin-bottom: 1rem; }
+
+    /* ---------- WHY US SECTION ---------- */
+    .why-us h2 { text-align: center; margin-bottom: 1rem; font-size: 2.5rem; }
+    .why-us .section-subtitle { text-align: center; max-width: 600px; margin: 0 auto 3rem auto; color: #6c757d; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    .feature-item { background: #f8f9fa; padding: 2.5rem; border-radius: 10px; border: 1px solid #e9ecef; }
+    .feature-item h3 { font-size: 1.5rem; color: #2e7d32; margin-top: 0; margin-bottom: 1.5rem; }
+    .feature-item ul { list-style-type: '✓'; padding-left: 1.2rem; }
+    .feature-item li { margin-bottom: 1rem; padding-left: 0.75rem; }
+    .feature-item li strong { color: #343a40; }
+
+    /* ---------- DEVELOPER WIDGETS ---------- */
+    #developerWidgets { background: #e9ecef; }
+    .widget { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 2rem; }
+    .widget h3 { color: #343a40; border-bottom: 1px solid #dee2e6; padding-bottom: 0.75rem; margin-bottom: 1rem; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .stat-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 1.5rem; border-radius: 8px; text-align: center; }
+    .stat-item .count { font-size: 2.5rem; font-weight: 700; color: #2e7d32; }
+    .order-list .order { border: 1px solid #dee2e6; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    .order-list .order.new { border-left: 4px solid #2e7d32; background: #f8f9fa; }
+    .order-list ul { list-style: none; padding: 0; margin-top: 0.75rem; }
+    .order-list li { background: #e9ecef; padding: 0.5rem 0.75rem; border-radius: 4px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+
+    /* ---------- FOOTER ---------- */
+    .main-footer { background: #0b0b0b; color: #adb5bd; padding: 4rem 0 0 0; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    .footer-column {
+      border: 1px solid #495057;
+      padding: 2rem;
+      border-radius: 10px;
+    }
+    .footer-column h4 { color: #fff; font-size: 1.2rem; margin-bottom: 1.5rem; }
+    .footer-column p { line-height: 1.8; }
+    .footer-column a { color: #adb5bd; text-decoration: none; }
+    .footer-column a:hover { color: #fff; text-decoration: underline; }
+    .footer-column .social-links a { margin-right: 1rem; font-size: 1.5rem; }
+    .footer-bottom {
+      text-align: center;
+      padding: 1.5rem 0;
+      border-top: 1px solid #495057;
+    }
+  </style>
+</head>
+<body>
+  <!-- ---------- NAVBAR ---------- -->
+  <header class="main-header">
+    <nav class="container">
+      <a href="index.html" class="logo-container">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyz3_zGwwpSNN3RKWxTvnZSjhX4wK3210HXg&s" alt="SEED2SALE Logo" style="height: 40px; border-radius: 50%;">
+        <h1>SEED2SALE</h1>
+      </a>
+      <div class="main-nav">
+        <ul>
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="nav-actions">
+        <a href="#" id="logoutBtn" style="display:none;"><button>Logout</button></a>
+        <div id="auth-actions">
+            <div class="dropdown">
+                <button class="nav-btn">Login</button>
+                <div class="dropdown-content">
+                    <a href="login.html">Customer Login</a>
+                    <a href="farmer-login.html">Farmer Login</a>
+                    <a href="developer-login.html">ADMIN Login</a>
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="nav-btn signup-btn">Sign Up</button>
+                <div class="dropdown-content">
+                    <a href="login.html#register">Customer Sign Up</a>
+                    <a href="farmer-login.html#register">Farmer Sign Up</a>
+                </div>
+            </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ---------- HERO ---------- -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Connecting Farmers & Customers Directly</h2>
+      <p>
+        Our platform bridges the gap between the field and your table. Get access to fresh, high-quality produce while supporting local economies and sustainable farming.
+      </p>
+      <button class="cta-button" onclick="location.href='products.html'">Shop Now</button>
+      <div id="welcomeMessage"></div> 
+    </div>
+  </section>
+
+  <!-- ---------- HOW IT WORKS ---------- -->
+  <section class="how-it-works">
+    <div class="container">
+      <h2>How It Works</h2>
+      <div class="steps-container">
+        <div class="step">
+          <h3>1. Browse Fresh Produce</h3>
+          <p>Explore a wide variety of products uploaded directly by farmers from across the country. Find what's in season near you.</p>
+        </div>
+        <div class="step">
+          <h3>2. Order Directly</h3>
+          <p>Add items to your cart and place your order. Your purchase directly supports the farmer who grew the produce.</p>
+        </div>
+        <div class="step">
+          <h3>3. Enjoy Farm-to-Table</h3>
+          <p>Receive your order fresh from the farm. Enjoy healthier food and the knowledge that you're part of a better food system.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- WHY CHOOSE US ---------- -->
+  <section class="why-us">
+    <div class="container">
+      <h2>Why Choose SEED2SALE?</h2>
+      <p class="section-subtitle">We are dedicated to building a fair and transparent food ecosystem that benefits everyone involved.</p>
+      <div class="features-grid">
+        <div class="feature-item">
+          <h3>For Our Customers</h3>
+          <ul>
+            <li><strong>Fresher & Healthier Food:</strong> Get produce delivered directly from the farm, ensuring maximum freshness and nutritional value.</li>
+            <li><strong>Transparent Sourcing:</strong> Know exactly where your food comes from and the farmer who grew it.</li>
+            <li><strong>Support Local Economies:</strong> Every purchase directly supports local farmers and their communities.</li>
+          </ul>
+        </div>
+        <div class="feature-item">
+          <h3>For Our Farmers</h3>
+          <ul>
+            <li><strong>Fair Pricing:</strong> By eliminating middlemen, you receive a better price for your hard work and produce.</li>
+            <li><strong>Direct Market Access:</strong> Reach a wider customer base without leaving your farm.</li>
+            <li><strong>Build Your Brand:</strong> Create a direct relationship with consumers who value your products and dedication.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- DEVELOPER WIDGETS (hidden by default) ---------- -->
+  <section id="developerWidgets" style="display: none;">
+    <div class="container">
+      <div class="widget">
+        <h3>Site Management</h3>
+        <button id="resetDataBtn" style="background: #d32f2f; color: white; padding: 0.6rem 1.2rem; border-radius: 5px; cursor: pointer; font-size: 1rem;">Clear All Site Data</button>
+      </div>
+      <div class="widget">
+        <h3>User Statistics</h3>
+        <div class="stats">
+          <div class="stat-item">
+            <div>Registered Customers</div>
+            <div id="userCount" class="count">0</div>
+          </div>
+          <div class="stat-item">
+            <div>Registered Farmers</div>
+            <div id="farmerCount" class="count">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="widget">
+        <h3>Recent Order Notifications</h3>
+        <div id="orderList" class="order-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------- FOOTER (Contact Us) ------------ -->
+  <footer id="contact" class="main-footer">
+    <div class="container footer-grid">
+      <div class="footer-column">
+        <h4>About SEED2SALE</h4>
+        <p>Our platform bridges the gap between the field and your table, ensuring fresh produce and fair prices by connecting farmers directly with customers.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Contact Info</h4>
+        <p>D.no:1-4-3, CHINNAAMIRAM,<br>BHIMAVARAM-534204,<br>ANDHRA PRADESH, INDIA.</p>
+        <p><a href="mailto:info@seed2sale.com">seed2saleinfo@gmail.com</a></p>
+        <p><a href="tel:+919908632842">+91 9908632842</a></p>
+      </div>
+      <div class="footer-column">
+        <h4>Follow Us</h4>
+        <p>Stay connected with us on social media for the latest updates and offers.</p>
+        <div class="social-links" style="margin-top: 1rem;"><a href="#">Facebook</a> | <a href="#">Twitter</a> | <a href="#">Instagram</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2025 SEED2SALE. All Rights Reserved. | <a href="privacy-policy.html">Privacy Policy</a> | <a href="terms-and-conditions.html">Terms & Conditions</a> | <a href="about.html">About Us</a>
+    </div>
+  </footer>
+
+  <script>
+    //----------- DYNAMIC NAVBAR & WELCOME MESSAGE -----------
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    const loggedInFarmer = localStorage.getItem('loggedInFarmer');
+    const devLoggedIn = sessionStorage.getItem('devLoggedIn') === 'true';
+    const isLoggedIn = loggedInUser || loggedInFarmer || devLoggedIn;
+    
+    const authActions = document.getElementById('auth-actions');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const welcomeMessage = document.getElementById('welcomeMessage');
+    const developerWidgets = document.getElementById('developerWidgets');
+
+    if (isLoggedIn) {
+      // If a user is logged in, hide login buttons and show logout.
+      if (authActions) authActions.style.display = 'none';
+      logoutBtn.style.display = 'inline-block';
+
+      // Display a welcome message based on the logged-in user type
+      if (loggedInUser) {
+        welcomeMessage.textContent = `Welcome back, ${loggedInUser}!`;
+        document.querySelector('.main-nav ul').innerHTML += '<li><a href="customer-dashboard.html">My Dashboard</a></li>';
+      } else if (loggedInFarmer) {
+        welcomeMessage.textContent = `Welcome, Farmer ${loggedInFarmer}!`;
+      } else if (devLoggedIn) {
+        welcomeMessage.textContent = `Developer Mode Active.`;
+        developerWidgets.style.display = 'block'; // Show developer widgets
+
+        // Populate stats by fetching from the backend
+        async function fetchAdminStats() {
+          try {
+            const statsResponse = await fetch('http://localhost:8080/api/admin/stats');
+            const stats = await statsResponse.json();
+            document.getElementById('userCount').textContent = stats.customerCount;
+            document.getElementById('farmerCount').textContent = stats.farmerCount;
+          } catch (error) {
+            console.error("Could not fetch stats:", error);
+            document.getElementById('userCount').textContent = 'N/A';
+            document.getElementById('farmerCount').textContent = 'N/A';
+          }
+        }
+        fetchAdminStats();
+
+        // Populate Order Notifications by fetching from the backend
+        async function fetchAdminOrders() {
+            const orderListContainer = document.getElementById('orderList');
+            try {
+                const ordersResponse = await fetch('http://localhost:8080/api/orders');
+                const orders = await ordersResponse.json();
+                let newOrderCount = 0;
+
+                if (orders.length === 0) {
+                    orderListContainer.innerHTML = '<p>No orders have been placed yet.</p>';
+                } else {
+                    orderListContainer.innerHTML = ''; // Clear previous content
+                    orders.slice().reverse().forEach(order => { // Show newest first
+                        if (!order.viewed) {
+                            newOrderCount++;
+                        }
+                        const orderDiv = document.createElement('div');
+                        orderDiv.className = order.viewed ? 'order' : 'order new';
+
+                        let cartItemsHTML = '<ul>';
+                        order.cart.forEach(item => {
+                            cartItemsHTML += `<li>${item.product} - ₹${item.price} (<b>Farmer:</b> ${item.farmerName})</li>`;
+                        });
+                        cartItemsHTML += '</ul>';
+
+                        orderDiv.innerHTML = `
+                          <strong>Order ID:</strong> ${order.orderId || order.id}<br>
+                          <strong>Customer:</strong> ${order.name} (${order.phone})<br>
+                          <strong>Address:</strong> ${order.address}<br>
+                          <strong>Items:</strong> ${cartItemsHTML}
+                        `;
+                        orderListContainer.appendChild(orderDiv);
+                    });
+                }
+
+                if (newOrderCount > 0) {
+                    alert(`You have ${newOrderCount} new order(s)!`);
+                }
+            } catch (error) {
+                console.error("Could not fetch orders:", error);
+                orderListContainer.innerHTML = '<p>Error loading orders.</p>';
+            }
+        }
+        fetchAdminOrders();
+      }
+    } else {
+      // If no user is logged in, show login buttons and hide logout.
+      if (authActions) authActions.style.display = 'flex';
+      logoutBtn.style.display = 'none';
+    }
+
+    // Universal Logout functionality
+    logoutBtn.onclick = function(e) {
+      e.preventDefault();
+      // Clear all possible login keys
+      localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('loggedInFarmer');
+      sessionStorage.removeItem('devLoggedIn');
+      // Redirect to the main login page
+      window.location.href = 'index.html';
+    };
+
+    // Developer Reset Functionality (only visible if dev is logged in)
+    document.getElementById('resetDataBtn').onclick = async function() {
+        if (confirm("DANGER: This will clear all site data including users, farmers, products, and orders. Are you sure?")) {
+            try {
+              await fetch('http://localhost:8080/api/admin/clear-all-data', { method: 'DELETE' });
+              alert("All site data has been cleared from the database. The page will now reload.");
+              localStorage.clear(); // Also clear client-side storage
+              sessionStorage.clear();
+              window.location.reload();
+            } catch (error) {
+              alert("Failed to clear site data. Check the server connection.");
+            }
+        }
+    };
+
+    //----------- SMOOTH SCROLL FROM OTHER PAGES -----------
+    document.addEventListener("DOMContentLoaded", () => {
+      // Check if the URL has a hash (e.g., #contact)
+      if (window.location.hash === '#contact') {
+        const element = document.querySelector('#contact');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      // Check for #register hash to switch to sign-up form
+      if (window.location.hash === '#register') {
+        const switchToRegisterBtn = document.getElementById('switchToRegister');
+        if (switchToRegisterBtn) {
+          // Use a small timeout to ensure the page is ready
+          setTimeout(() => switchToRegisterBtn.click(), 100);
+        }
+      }
+    });
+  </script>
+
+</body></html>
